@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>open-screenshooter — Screenshot</title>
+  <link rel="stylesheet" href="capture.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#brandGrad)" />
+        <path d="M9 13V9h4M19 9h4v4M23 19v4h-4M13 23H9v-4" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="3.5" stroke="#ffffff" stroke-width="1.8"/>
+        <defs>
+          <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#0C8CE9"/>
+            <stop offset="1" stop-color="#7B61FF"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="brand-name" data-i18n="extension_name">open-screenshooter</span>
+      <span class="brand-badge">Capture</span>
+    </div>
+
+    <div class="header-center">
+      <div class="zoom-pill">
+        <button id="zoomOut" class="zoom-btn" title="Zoom out">−</button>
+        <span id="zoomLabel" class="zoom-val">100%</span>
+        <button id="zoomIn" class="zoom-btn" title="Zoom in">+</button>
+      </div>
+    </div>
+
+    <nav class="actions">
+      <button id="editBtn" class="action-btn primary" disabled data-i18n-title="edit_open" aria-label="Edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        <span class="btn-text">Edit</span>
+        <span class="tip"></span>
+      </button>
+
+      <button id="copyBtn" class="action-btn" disabled data-i18n-title="action_copy" aria-label="Copy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span class="btn-text">Copy</span>
+        <span class="tip"></span>
+      </button>
+
+      <button id="saveBtn" class="action-btn" data-i18n-title="editor_save" aria-label="Save to history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span class="btn-text">Save</span>
+        <span class="tip"></span>
+      </button>
+
+      <div class="menu">
+        <button id="downloadBtn" class="action-btn dropdown" disabled data-i18n-title="editor_download" aria-label="Export">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="btn-text">Export</span>
+          <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3 3 3-3"/></svg>
+          <span class="tip"></span>
+        </button>
+        <div class="menu-items" hidden>
+          <button data-fmt="png" class="item" disabled>PNG <span class="item-hint">Lossless</span></button>
+          <button data-fmt="jpeg" class="item" disabled>JPEG <span class="item-hint">Compressed</span></button>
+          <button data-fmt="pdf" class="item" disabled>PDF <span class="item-hint">Document</span></button>
+        </div>
+      </div>
+
+      <button id="historyBtn" class="action-btn icon-only" disabled data-i18n-title="history_title" aria-label="History">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span class="tip"></span>
+      </button>
+
+      <button id="optionsBtn" class="action-btn icon-only" data-i18n-title="options_title" aria-label="Options">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span class="tip"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <div id="placeholder" class="placeholder">
+      <div class="spinner"></div>
+      <p data-i18n="capture_stitching">Stitching your screenshot…</p>
+    </div>
+    <div id="canvasWrap" class="canvas-wrap" hidden>
+      <canvas id="shot" class="shot"></canvas>
+    </div>
+  </main>
+
+  <section id="historyPanel" class="history-drawer" hidden>
+    <div class="history-backdrop" id="historyBackdrop"></div>
+    <div class="history-content">
+      <div class="history-head">
+        <div class="history-title-wrap">
+          <label class="custom-checkbox history-select-all" title="Select all">
+            <input type="checkbox" id="selectAllHistory">
+            <span class="checkmark">
+              <svg viewBox="0 0 12 12"><polyline points="2 6 4.5 9 10 3"></polyline></svg>
+            </span>
+          </label>
+          <h2 data-i18n="history_title">History</h2>
+          <span class="history-count" id="historyCount"></span>
+        </div>
+
+        <div class="history-bulk-actions" id="historyBulkActions" hidden>
+          <span class="bulk-count" id="bulkCount">0 selected</span>
+          <button id="bulkDownloadBtn" class="action-btn" title="Download selected PNGs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Download</span>
+          </button>
+          <button id="bulkDeleteBtn" class="action-btn danger" title="Delete selected">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+              <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            <span>Delete</span>
+          </button>
+        </div>
+
+        <div class="history-actions" id="historyNormalActions">
+          <button id="clearHistoryBtn" class="action-btn" data-i18n="capture_clear_all">Clear all</button>
+          <button id="closeHistoryBtn" class="action-btn icon-only" data-i18n="capture_close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <p id="historyEmpty" class="history-empty" hidden data-i18n="capture_history_empty">No saved screenshots yet.</p>
+    </div>
+  </section>
+
+  <div id="status" class="status" hidden></div>
+  <script type="module" src="js/capture.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>open-screenshooter — Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#brandGrad)" />
+        <path d="M9 13V9h4M19 9h4v4M23 19v4h-4M13 23H9v-4" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="16" r="3.5" stroke="#ffffff" stroke-width="1.8"/>
+        <defs>
+          <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#0C8CE9"/>
+            <stop offset="1" stop-color="#7B61FF"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span class="brand-name" data-i18n="extension_name">open-screenshooter</span>
+      <span class="brand-badge">Editor</span>
+    </div>
+
+    <div class="header-center">
+      <div class="zoom-pill">
+        <button class="zoom-btn" id="zoomOutBtn" data-i18n-title="editor_zoom_out" title="Zoom out (−)">−</button>
+        <span id="zoomLevel" class="zoom-val">100%</span>
+        <button class="zoom-btn" id="zoomInBtn" data-i18n-title="editor_zoom_in" title="Zoom in (+)">+</button>
+        <button class="zoom-btn fit-btn" id="fitBtn" data-i18n-title="editor_fit" title="Fit to screen">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="12" height="12">
+            <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="actions">
+      <button id="backBtn" class="action-btn icon-only" data-i18n-title="editor_back" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span class="tip"></span>
+      </button>
+
+      <button id="themeBtn" class="action-btn icon-only" data-i18n-title="theme_toggle" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="theme">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <span class="tip"></span>
+      </button>
+
+      <div class="menu">
+        <button id="downloadBtn" class="action-btn dropdown" disabled data-i18n-title="editor_download" aria-label="Export">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="btn-text">Export</span>
+          <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5l3 3 3-3"/></svg>
+          <span class="tip"></span>
+        </button>
+        <div class="menu-items" hidden>
+          <button data-fmt="png" class="item" disabled>PNG <span class="item-hint">Lossless</span></button>
+          <button data-fmt="jpeg" class="item" disabled>JPEG <span class="item-hint">Compressed</span></button>
+          <button data-fmt="pdf" class="item" disabled>PDF <span class="item-hint">Document</span></button>
+        </div>
+      </div>
+
+      <button id="copyBtn" class="action-btn" data-i18n-title="action_copy" aria-label="Copy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span class="btn-text">Copy</span>
+        <span class="tip"></span>
+      </button>
+
+      <button id="saveBtn" class="action-btn primary" data-i18n-title="editor_save" aria-label="Save to history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span class="btn-text">Save</span>
+        <span class="tip"></span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="main">
+    <nav class="toolbar" aria-label="Tools">
+      <div class="tool-group">
+        <button class="tool" data-tool="select" data-i18n-title="tool_select" title="Select (V)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 3l15 8.5-6.8 1.6L10 19l-2.2-8.4L5 3z"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+        <button class="tool" data-tool="crop" data-i18n-title="tool_crop" title="Crop (C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="tool-group">
+        <button class="tool" data-tool="rect" data-i18n-title="tool_rect" title="Rectangle (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="6" width="16" height="12" rx="1.5"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+        <button class="tool" data-tool="arrow" data-i18n-title="tool_arrow" title="Arrow (A)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19L19 5"/><path d="M9 5h10v10"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="tool-group">
+        <button class="tool" data-tool="text" data-i18n-title="tool_text" title="Text (T)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+        <button class="tool" data-tool="emoji" data-i18n-title="tool_emoji" title="Emoji (E)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/>
+            <circle cx="9" cy="9.3" r="0.7" fill="currentColor"/>
+            <circle cx="15" cy="9.3" r="0.7" fill="currentColor"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+        <button class="tool" data-tool="blur" data-i18n-title="tool_blur" title="Redact / Blur (B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+      </div>
+
+      <span class="v-spacer"></span>
+
+      <div class="tool-group">
+        <button class="tool" id="undoBtn" data-i18n-title="tool_undo" title="Undo (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 5L4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+        <button class="tool" id="redoBtn" data-i18n-title="tool_redo" title="Redo (Ctrl+Shift+Z)" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 5l4 4-4 4"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>
+          </svg>
+          <span class="tip"></span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="workspace">
+      <section class="props" id="propsBar" aria-label="Properties">
+        <div class="props-body" id="panelBody"></div>
+      </section>
+
+      <main class="stage" id="stageEl">
+        <div class="stage-canvas" id="stageCanvas">
+          <canvas id="baseCanvas"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="status" class="status"></div>
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>
