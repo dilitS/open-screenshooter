@@ -6,6 +6,7 @@
 
 **The privacy-first, full-page screenshot extension for Chrome with a powerful built-in editor.**
 
+[![CI](https://github.com/dilitS/open-screenshooter/actions/workflows/ci.yml/badge.svg)](https://github.com/dilitS/open-screenshooter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-success.svg)](manifest.json)
 [![Privacy First](https://img.shields.io/badge/Privacy-100%25%20Offline-green.svg)](privacy-policy.md)
