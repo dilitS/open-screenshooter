@@ -115,7 +115,7 @@ export async function getCaptureFrames(sessionId, frameCount) {
   await txDone(tx);
   const validFrames = results.filter(Boolean);
   if (validFrames.length !== frameCount) {
-    throw new Error(`Oczekiwano ${frameCount} klatek, ale odczytano ${validFrames.length}. Zrzut może być uszkodzony.`);
+    throw new Error(`Expected ${frameCount} frames, but found ${validFrames.length}. Capture may be corrupted.`);
   }
   return validFrames.sort((a, b) => a.index - b.index);
 }

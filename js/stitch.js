@@ -77,17 +77,17 @@ async function dataUrlToImageBitmap(dataUrl) {
 
 export async function stitchInto(sessionId) {
   const meta = await getCaptureMeta(sessionId);
-  if (!meta) throw new Error("brak metadanych sesji");
+  if (!meta) throw new Error("missing session metadata");
 
   const { totalHeight, width, dpr, frameCount } = meta;
   if (frameCount === 0) {
-    throw new Error("brak klatek zrzutu (pusta sesja)");
+    throw new Error("no capture frames found (empty session)");
   }
   const frames = await getCaptureFrames(sessionId, frameCount);
 
   const size = computeCanvasSize(width, totalHeight, dpr);
   if (size.width > MAX_CANVAS_PX || size.height > MAX_CANVAS_PX) {
-    throw new Error(`rozmiar zrzutu (${size.width}x${size.height}) przekracza limit płótna (${MAX_CANVAS_PX}px)`);
+    throw new Error(`screenshot size (${size.width}x${size.height}) exceeds canvas limit (${MAX_CANVAS_PX}px)`);
   }
   const canvas = document.createElement("canvas");
   canvas.width = size.width;
@@ -110,11 +110,11 @@ export async function stitchInto(sessionId) {
 // Multi-pass stitching for ultra-long pages. Returns array of canvases, each within maxCanvasPx.
 export async function stitchPasses(sessionId, maxCanvasPx = MAX_CANVAS_PX) {
   const meta = await getCaptureMeta(sessionId);
-  if (!meta) throw new Error("brak metadanych sesji");
+  if (!meta) throw new Error("missing session metadata");
 
   const { totalHeight, width, dpr, frameCount } = meta;
   if (frameCount === 0) {
-    throw new Error("brak klatek zrzutu (pusta sesja)");
+    throw new Error("no capture frames found (empty session)");
   }
   const frames = await getCaptureFrames(sessionId, frameCount);
   const passes = splitIntoPasses(totalHeight, dpr, maxCanvasPx);
