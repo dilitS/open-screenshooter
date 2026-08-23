@@ -113,7 +113,11 @@ export async function getCaptureFrames(sessionId, frameCount) {
   }
   const results = await Promise.all(gets);
   await txDone(tx);
-  return results.filter(Boolean).sort((a, b) => a.index - b.index);
+  const validFrames = results.filter(Boolean);
+  if (validFrames.length !== frameCount) {
+    throw new Error(`Oczekiwano ${frameCount} klatek, ale odczytano ${validFrames.length}. Zrzut może być uszkodzony.`);
+  }
+  return validFrames.sort((a, b) => a.index - b.index);
 }
 
 export async function clearCapture(sessionId) {

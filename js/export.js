@@ -4,9 +4,7 @@
 // viewers cannot drift on export behavior.
 import { exportPdf } from "./pdf.js";
 import { getSettings } from "./settings.js";
-import { splitIntoPasses } from "./stitch.js";
-
-const MAX_CANVAS_PX = 16000;
+import { splitIntoPasses, MAX_CANVAS_PX } from "./stitch.js";
 
 function timestamp() {
   return new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -71,7 +69,7 @@ export async function downloadCanvas(canvas, opts = {}) {
 
   const mime = format === "jpeg" ? "image/jpeg" : "image/png";
   const ext = format;
-  if (canvas.height <= MAX_CANVAS_PX) {
+  if (canvas.height <= MAX_CANVAS_PX && canvas.width <= MAX_CANVAS_PX) {
     const blob = await canvasToBlob(canvas, mime, quality / 100);
     if (!blob) return { ok: false, kind: ext, reason: "no blob" };
     const r = await downloadBlob(blob, `${filename}.${ext}`);

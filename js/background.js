@@ -8,6 +8,7 @@ import { putCaptureFrame, putCaptureMeta, clearCapture } from "./storage.js";
 
 const SESSION_PREFIX = "capture:";
 const ACTIVE_PREFIX = "capture:active:";
+const capturingTabs = new Set();
 
 console.log("[os] background loaded");
 
@@ -56,6 +57,9 @@ chrome.action.onClicked.addListener(async (tab) => {
     return;
   }
 
+  if (capturingTabs.has(tab.id)) return;
+  capturingTabs.add(tab.id);
+
   try {
     await chrome.action.setBadgeBackgroundColor({ color: "#4285F4" });
     await chrome.action.setBadgeText({ text: "..." });
@@ -64,6 +68,7 @@ chrome.action.onClicked.addListener(async (tab) => {
       files: ["content.js"],
     });
   } catch (err) {
+    capturingTabs.delete(tab.id);
     console.error("[os] capture trigger failed:", err);
     await chrome.action.setBadgeBackgroundColor({ color: "#EA4335" });
     await chrome.action.setBadgeText({ text: "!" });
@@ -128,6 +133,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
           const sessionId = await getActiveSession(tabId);
           if (!sessionId) {
+            capturingTabs.delete(tabId);
             sendResponse({ ok: false, error: "missing session" });
             return;
           }
@@ -145,6 +151,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           await chrome.tabs.create({
             url: chrome.runtime.getURL(`capture.html?session=${sessionId}`),
           });
+          capturingTabs.delete(tabId);
           await chrome.storage.session.remove(ACTIVE_PREFIX + tabId);
           sendResponse({ ok: true, sessionId });
           break;
@@ -158,6 +165,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           // Drop the active-session pointer and any half-written frames so a
           // failed capture cannot route the next one into stale data.
           if (tabId != null) {
+            capturingTabs.delete(tabId);
             const sessionId = await getActiveSession(tabId);
             if (sessionId) await clearCapture(sessionId);
             await chrome.storage.session.remove(ACTIVE_PREFIX + tabId);
@@ -169,9 +177,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: false, error: "unknown message type" });
       }
     } catch (err) {
+      if (tabId != null) {
+        capturingTabs.delete(tabId);
+      }
       console.error("[os] handler error", err);
       sendResponse({ ok: false, error: String(err?.message || err) });
     }
   })();
   return true;
+});
+
+chrome.tabs.onRemoved.addListener((closedTabId) => {
+  capturingTabs.delete(closedTabId);
 });

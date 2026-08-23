@@ -305,20 +305,24 @@ export function createInteractions({
   }
 
   function undo() {
-    const r = historyUndo(history, redoStack, state());
+    const s = state();
+    const r = historyUndo(history, redoStack, s);
     if (r.history === history) return;
     history = r.history;
     redoStack = r.redoStack;
-    renderer.setState({ ...r.state, selection: null, cropDraft: null });
+    const selection = (s.selection != null && s.selection < r.state.annotations.length) ? s.selection : null;
+    renderer.setState({ ...r.state, selection, cropDraft: null });
     notify();
   }
 
   function redo() {
-    const r = historyRedo(history, redoStack, state());
+    const s = state();
+    const r = historyRedo(history, redoStack, s);
     if (r.redoStack === redoStack) return;
     history = r.history;
     redoStack = r.redoStack;
-    renderer.setState({ ...r.state, selection: null, cropDraft: null });
+    const selection = (s.selection != null && s.selection < r.state.annotations.length) ? s.selection : null;
+    renderer.setState({ ...r.state, selection, cropDraft: null });
     notify();
   }
 

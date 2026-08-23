@@ -5,6 +5,8 @@
 
 import { getCaptureMeta, getCaptureFrames, clearCapture } from "./storage.js";
 
+export const MAX_CANVAS_PX = 16000;
+
 export function computeCanvasSize(width, totalHeight, dpr) {
   return {
     width: Math.round(width * dpr),
@@ -39,11 +41,11 @@ export function computeFrameRect(frame, totalHeight, dpr) {
   };
 }
 
-export function needsChunk(totalHeight, dpr, maxCanvasPx = 16000) {
+export function needsChunk(totalHeight, dpr, maxCanvasPx = MAX_CANVAS_PX) {
   return Math.round(totalHeight * dpr) > maxCanvasPx;
 }
 
-export function splitIntoPasses(totalHeight, dpr, maxCanvasPx = 16000) {
+export function splitIntoPasses(totalHeight, dpr, maxCanvasPx = MAX_CANVAS_PX) {
   const maxLogical = Math.floor(maxCanvasPx / dpr);
   const passes = [];
   let startY = 0;
@@ -78,9 +80,15 @@ export async function stitchInto(sessionId) {
   if (!meta) throw new Error("brak metadanych sesji");
 
   const { totalHeight, width, dpr, frameCount } = meta;
+  if (frameCount === 0) {
+    throw new Error("brak klatek zrzutu (pusta sesja)");
+  }
   const frames = await getCaptureFrames(sessionId, frameCount);
 
   const size = computeCanvasSize(width, totalHeight, dpr);
+  if (size.width > MAX_CANVAS_PX || size.height > MAX_CANVAS_PX) {
+    throw new Error(`rozmiar zrzutu (${size.width}x${size.height}) przekracza limit płótna (${MAX_CANVAS_PX}px)`);
+  }
   const canvas = document.createElement("canvas");
   canvas.width = size.width;
   canvas.height = size.height;
@@ -97,4 +105,47 @@ export async function stitchInto(sessionId) {
   await clearCapture(sessionId);
 
   return canvas;
+}
+
+// Multi-pass stitching for ultra-long pages. Returns array of canvases, each within maxCanvasPx.
+export async function stitchPasses(sessionId, maxCanvasPx = MAX_CANVAS_PX) {
+  const meta = await getCaptureMeta(sessionId);
+  if (!meta) throw new Error("brak metadanych sesji");
+
+  const { totalHeight, width, dpr, frameCount } = meta;
+  if (frameCount === 0) {
+    throw new Error("brak klatek zrzutu (pusta sesja)");
+  }
+  const frames = await getCaptureFrames(sessionId, frameCount);
+  const passes = splitIntoPasses(totalHeight, dpr, maxCanvasPx);
+  const canvases = [];
+
+  for (let i = 0; i < passes.length; i++) {
+    const p = passes[i];
+    const passW = Math.round(width * dpr);
+    const passH = Math.round((p.endY - p.startY) * dpr);
+    const canvas = document.createElement("canvas");
+    canvas.width = passW;
+    canvas.height = passH;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.save();
+    ctx.translate(0, -Math.round(p.startY * dpr));
+
+    for (const f of frames) {
+      const frameEndY = f.y + f.height;
+      if (frameEndY <= p.startY || f.y >= p.endY) continue;
+
+      const img = await dataUrlToImageBitmap(f.dataUrl);
+      const r = computeFrameRect(f, totalHeight, dpr);
+      ctx.drawImage(img, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
+      img.close();
+    }
+    ctx.restore();
+    canvases.push(canvas);
+  }
+
+  await clearCapture(sessionId);
+
+  return canvases;
 }

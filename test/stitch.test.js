@@ -5,7 +5,12 @@ import {
   computeFrameRect,
   needsChunk,
   splitIntoPasses,
+  MAX_CANVAS_PX,
 } from "../js/stitch.js";
+
+test("MAX_CANVAS_PX is standardized to 16000", () => {
+  assert.equal(MAX_CANVAS_PX, 16000);
+});
 
 // ST-1: dpr=1, three 800px frames, totalHeight=2400 -> canvas 2400px tall,
 // frames contiguous with no gaps/seams.

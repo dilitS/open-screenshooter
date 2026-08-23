@@ -150,14 +150,16 @@ export async function exportPdf(canvas, opts = {}) {
       const h = Math.min(FULL_BAND_PT, imgH - y);
       const band = sliceCanvas(canvas, 0, y, imgW, h);
       const jpeg = await canvasToJpeg(band, quality);
+      const mediaW = Math.round(imgW * 72 / 96);
+      const mediaH = Math.round(h * 72 / 96);
       pages.push({
         jpeg,
         jpegW: imgW,
         jpegH: h,
-        mediaW: imgW,
-        mediaH: h,
-        drawW: imgW,
-        drawH: h,
+        mediaW,
+        mediaH,
+        drawW: mediaW,
+        drawH: mediaH,
         drawX: 0,
         drawY: 0,
       });

@@ -145,35 +145,44 @@ async function runCapture() {
     hideScrollbars = true;
   }
 
-  if (settings.delay > 0) await sleep(settings.delay);
+  const emergencyCleanup = () => {
+    if (hideScrollbars && doc) doc.classList.remove("os-hide-scrollbars");
+    if (scrollbarStyle) scrollbarStyle.remove();
+  };
+  window.addEventListener("beforeunload", emergencyCleanup);
 
-  const fixedItems = detectFixed(document, {
-    innerHeight: window.innerHeight,
-    innerWidth: window.innerWidth,
-  });
-  const fixedRects = fixedItems.map(({ rect }) => rect);
-
-  // Frames: full viewport strips while a full strip fits, plus one final strip
-  // aligned to the page bottom (covers a partial last screen and short pages).
-  const frameYs = [];
-  if (totalHeight <= vh) {
-    frameYs.push(0);
-  } else {
-    for (let y = 0; y + vh <= totalHeight; y += vh) frameYs.push(y);
-    const tail = Math.max(0, totalHeight - vh);
-    if (!frameYs.length || frameYs[frameYs.length - 1] < tail) frameYs.push(tail);
-  }
-
-  // A fixed/sticky element is captured in EVERY frame (it never leaves the
-  // viewport), which would repeat it once per screen height in the stitched
-  // image. Keep each element visible only in its home frame and hide it in the
-  // others with visibility:hidden — no layout reflow (safe for sticky too),
-  // and the real content behind it is captured in those frames.
-  const keepFrames = computeKeepFrames(fixedRects, vh, frameYs.length);
-  const originalVisibility = fixedItems.map(({ el }) => el.style.visibility);
-
+  let fixedItems = [];
+  let originalVisibility = [];
   let frameCount = 0;
+
   try {
+    if (settings.delay > 0) await sleep(settings.delay);
+
+    fixedItems = detectFixed(document, {
+      innerHeight: window.innerHeight,
+      innerWidth: window.innerWidth,
+    });
+    const fixedRects = fixedItems.map(({ rect }) => rect);
+
+    // Frames: full viewport strips while a full strip fits, plus one final strip
+    // aligned to the page bottom (covers a partial last screen and short pages).
+    const frameYs = [];
+    if (totalHeight <= vh) {
+      frameYs.push(0);
+    } else {
+      for (let y = 0; y + vh <= totalHeight; y += vh) frameYs.push(y);
+      const tail = Math.max(0, totalHeight - vh);
+      if (!frameYs.length || frameYs[frameYs.length - 1] < tail) frameYs.push(tail);
+    }
+
+    // A fixed/sticky element is captured in EVERY frame (it never leaves the
+    // viewport), which would repeat it once per screen height in the stitched
+    // image. Keep each element visible only in its home frame and hide it in the
+    // others with visibility:hidden — no layout reflow (safe for sticky too),
+    // and the real content behind it is captured in those frames.
+    const keepFrames = computeKeepFrames(fixedRects, vh, frameYs.length);
+    originalVisibility = fixedItems.map(({ el }) => el.style.visibility);
+
     for (let i = 0; i < frameYs.length; i++) {
       const y = frameYs[i];
       for (let j = 0; j < fixedItems.length; j++) {
@@ -227,10 +236,13 @@ async function runCapture() {
     }).catch(() => {});
     throw err;
   } finally {
+    window.removeEventListener("beforeunload", emergencyCleanup);
     for (let i = 0; i < fixedItems.length; i++) {
-      fixedItems[i].el.style.visibility = originalVisibility[i];
+      if (fixedItems[i]?.el?.style) {
+        fixedItems[i].el.style.visibility = originalVisibility[i];
+      }
     }
-    if (hideScrollbars) doc.classList.remove("os-hide-scrollbars");
+    if (hideScrollbars && doc) doc.classList.remove("os-hide-scrollbars");
     if (scrollbarStyle) scrollbarStyle.remove();
     window.scrollTo({ left: 0, top: 0, behavior: "instant" });
     if (scrollingEl) scrollingEl.scrollTop = 0;

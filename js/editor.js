@@ -293,11 +293,7 @@ function flatten() {
   ctx.save();
   ctx.translate(layout.offsetX, layout.offsetY);
   for (const a of layout.annotations) {
-    ctx.save();
-    ctx.rect(0, 0, out.width, out.height);
-    ctx.clip();
     drawAnnotation(ctx, a, baseCanvas);
-    ctx.restore();
   }
   ctx.restore();
   return out;
@@ -599,11 +595,11 @@ stageEl.addEventListener("wheel", (e) => {
   // preserve the point under the cursor: adjust stage scroll
   const newScale = scale;
   // compute the image-space point before zoom
-  const imgX = (clientX + stageEl.scrollLeft) / oldScale;
-  const imgY = (clientY + stageEl.scrollTop) / oldScale;
+  const imgX = clientX / oldScale;
+  const imgY = clientY / oldScale;
   // after zoom, set scroll so the same image point stays under the cursor
-  stageEl.scrollLeft = imgX * newScale - clientX;
-  stageEl.scrollTop = imgY * newScale - clientY;
+  stageEl.scrollLeft += imgX * newScale - clientX;
+  stageEl.scrollTop += imgY * newScale - clientY;
 }, { passive: false });
 
 // ── Window resize (debounced via rAF) ───────────────────────────────
@@ -612,7 +608,7 @@ window.addEventListener("resize", () => {
   cancelAnimationFrame(resizeRAF);
   resizeRAF = requestAnimationFrame(() => {
     // if user is still at fit scale, re-fit; otherwise keep current zoom
-    if (scale === fitScale) fitToScreen();
+    if (Math.abs(scale - fitScale) < 0.001) fitToScreen();
   });
 }, { passive: false });
 
